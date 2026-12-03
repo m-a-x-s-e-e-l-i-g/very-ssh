@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "targets": ["deb", "rpm"],
+    "linux": {
+      "deb": { "depends": ["openssh-client"] },
+      "rpm": { "depends": ["openssh-clients"] }
+    }
+  }
+}

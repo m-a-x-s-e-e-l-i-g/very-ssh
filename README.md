@@ -1,128 +1,67 @@
-# VerySSH - Windows SSH Launcher
+# VerySSH
 
 ![Build](https://img.shields.io/github/actions/workflow/status/m-a-x-s-e-e-l-i-g/very-ssh/release.yml)
 ![License](https://img.shields.io/github/license/m-a-x-s-e-e-l-i-g/very-ssh)
-![Python](https://img.shields.io/badge/python-3.11%2B-blue)
-[![Download VerySSH](https://img.shields.io/sourceforge/dt/very-ssh.svg)](https://sourceforge.net/projects/very-ssh/files/latest/download)
 
-A minimal, fast GUI for quickly launching SSH sessions from your `~/.ssh/config`.  
-SSH keychain 🔑🔗  
-![screenshots](assets/banner.png)
----
+VerySSH is a compact desktop launcher for the hosts in your OpenSSH config. Type an alias, select it, and connect in a terminal. The app follows the system light or dark setting.
 
-[![Download VerySSH](https://a.fsdn.com/con/app/sf-download-button)](https://sourceforge.net/projects/very-ssh/files/latest/download)
+| Dark mode | Light mode with a filtered host list |
+| :---: | :---: |
+| <img src="assets/veryssh-dark.png" width="330" alt="VerySSH in dark mode with six example SSH hosts"> | <img src="assets/veryssh-light.png" width="330" alt="VerySSH in light mode filtered to three staging hosts"> |
 
-## 🔧 Features
+## Install
 
-- Parses `~/.ssh/config` and lists all hosts
-- Click to connect via Windows Terminal (`wt ssh <host>`)
-- Auto light/dark mode based on Windows settings
-- Minimal, fast, and easy to use
-- Easy keyboard navigation
----
+Download a build from [GitHub Releases](https://github.com/m-a-x-s-e-e-l-i-g/very-ssh/releases).
 
-## ⌨️ Keyboard Shortcuts
-**Type to filter hosts**
-- **Arrow Up/Down**: Navigate through the list of hosts
-- **Enter**: Connect to the selected host
-- **Esc**: Close the application
-- **Delete**: Clear the filter
+| Platform | Package | Connection requirements |
+| --- | --- | --- |
+| Windows x64 | Setup executable or standalone `VerySSH.exe` | Windows Terminal and OpenSSH. The standalone build also requires WebView2. |
+| macOS 14.5 or later | Universal DMG for Apple Silicon and Intel | The built-in Terminal and OpenSSH. |
+| Linux x64 | `.deb` for Debian and Ubuntu or `.rpm` for Fedora | OpenSSH, an up-to-date WebKitGTK 4.1 runtime, and a terminal such as Ptyxis, GNOME Terminal, Konsole, Xfce Terminal, or xterm. VerySSH uses the configured default when `xdg-terminal-exec` is available. |
 
-## 🚀 How to Run
+Add your aliases to `~/.ssh/config` on macOS and Linux or `%USERPROFILE%\.ssh\config` on Windows.
 
-### 1. Download the latest release
-
-Go to the [Releases](https://github.com/your-repo/very-ssh/releases) page and download the pre-built `.exe` file for your platform.
-
-### 2. Run the executable
-
-Simply double-click the downloaded `.exe` file to launch the application.
-
----
-
-## 📦 Build Standalone `.exe` (Optional)
-
-If you prefer to build the executable yourself, follow these steps:
-
-### 1. Install Requirements
-
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Build executable
-
-Run the build script:
-
-```bash
-build.bat
-```
-
-This default build uses `onedir` for faster startup.
-Executable path:
-
-```bash
-dist/VerySSH/VerySSH.exe
-```
-
-If you need a single-file executable (slower startup), run:
-
-```bash
-build.bat onefile
-```
-
-Single-file output path:
-
-```bash
-dist/VerySSH.exe
-```
-
-Output will be in the `dist/` folder.
-
----
-
-## 📁 Project Structure
-
-```
-ssh_launcher/
-├── __main__.py         # Entry point
-├── config.py           # SSH config parsing
-├── theme.py            # Windows theme detection
-├── ui.py               # GUI logic
-├── assets/
-│   └── icon.ico        # Application icon
-.github/
-└── workflows/
-    └── release.yml     # GitHub Actions workflow for releases
-assets/
-├── banner.png          # Banner image for documentation
-├── icon.ai             # Editable icon source
-└── icon.png            # Icon image
-build.bat               # Build script for PyInstaller
-launcher.py             # Launcher script for the standalone executable
-README.md               # Project documentation
-LICENSE                 # License file
-requirements.txt        # Python dependencies
-```
-
----
-
-## ✅ Example SSH Config
-
-Make sure your `~/.ssh/config` has entries like:
-
-```ssh
+```sshconfig
 Host my-server
-    HostName 192.168.1.10
+    HostName 192.0.2.10
     User max
 ```
 
----
+VerySSH lists literal aliases from that file. OpenSSH handles the connection and applies your full SSH configuration, including `Include` directives, when you connect.
 
-## 🤝 Contributing
+## Shortcuts
 
-Contributions are welcome! Please open an issue or submit a pull request. For major changes, discuss them first by opening an issue.
+| Key | Action |
+| --- | --- |
+| Type | Filter aliases without case sensitivity |
+| ↑ / ↓ | Select a host |
+| Enter | Open the selected host in your terminal |
+| Delete | Clear the filter |
+| Esc | Close VerySSH |
+
+You can also click a host to connect.
+
+## Develop
+
+Install Node.js 24 LTS, stable Rust, and the [Tauri prerequisites for your platform](https://v2.tauri.app/start/prerequisites/).
+
+```sh
+npm ci
+npm run tauri dev
+```
+
+The React 19 and TypeScript frontend lives in `src/` and uses Tailwind CSS and Vite. The Tauri 2 app and Rust code live in `src-tauri/`.
+
+```sh
+npm run build
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+npm run tauri build -- -- --locked
+```
+
+Packages are written under `src-tauri/target/release/bundle/`. On Windows, `build.bat` runs the same build command after `npm ci`. Use `build.bat onefile` for the standalone executable.
+
+The GitHub workflow builds all three platforms on pull requests and accepts manual runs. Push a version tag such as `v2.0.0` to publish the packages using the tag's version.
 
 ## License
 
-[MIT](./LICENSE). Do whatever the hell you want.
+[MIT](LICENSE)

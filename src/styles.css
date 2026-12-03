@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(oklch(0.985 0.006 248), oklch(0.205 0.025 252));
+  --ink: light-dark(oklch(0.25 0.042 254), oklch(0.95 0.012 248));
+  --muted: light-dark(oklch(0.45 0.04 252), oklch(0.76 0.028 252));
+  --line: light-dark(oklch(0.85 0.023 252), oklch(0.36 0.04 252));
+  --field: light-dark(oklch(0.998 0.002 248), oklch(0.25 0.029 252));
+  --focus: light-dark(oklch(0.51 0.16 250), oklch(0.73 0.117 247));
+  --selected: light-dark(oklch(0.905 0.045 248), oklch(0.33 0.062 251));
+  --selected-ink: light-dark(oklch(0.32 0.11 252), oklch(0.93 0.044 246));
+  --error: light-dark(oklch(0.46 0.17 25), oklch(0.81 0.11 23));
+  background: var(--surface);
+}
+
+body {
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.startup-status {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--muted);
+}
+
+.startup-status::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.9rem;
+  border-radius: 1px;
+  background: var(--focus);
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .startup-status::before {
+    animation: startup-pulse 650ms cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+  }
+}
+
+@keyframes startup-pulse {
+  to { opacity: 0.25; }
+}
+
+.search-field {
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+
+.search-field:focus-within {
+  border-color: var(--focus);
+}
+
+input::placeholder {
+  color: var(--muted);
+}
+
+.search-icon {
+  position: relative;
+  color: var(--muted);
+}
+
+.search-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0 3px 3px 0;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.search-icon::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 9px;
+  width: 5px;
+  border-top: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.clear-filter {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.clear-filter:hover {
+  background: var(--selected);
+  color: var(--selected-ink);
+}
+
+.clear-filter:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+.host-row[aria-selected="true"] {
+  background: var(--selected);
+  color: var(--selected-ink);
+}
+
+.host-arrow {
+  visibility: hidden;
+}
+
+.host-row[aria-selected="true"] .host-arrow {
+  visibility: visible;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+}
+
+kbd {
+  color: var(--ink);
+  font-size: inherit;
+}

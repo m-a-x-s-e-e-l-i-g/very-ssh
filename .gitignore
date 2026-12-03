@@ -1,11 +1,16 @@
-# Byte-compiled / optimized / DLL files
+# Frontend and Tauri build files
+node_modules/
+/dist/
+/src-tauri/target/
+/src-tauri/gen/
+
+# Legacy Python build files
 __pycache__/
 *.py[cod]
 *.pyo
 
 # PyInstaller build folders
 build/
-dist/
 bin/
 *.spec
 

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Allow the main window to list hosts, connect, and close.",
+  "windows": ["main"],
+  "permissions": ["allow-launcher", "core:window:allow-close"]
+}

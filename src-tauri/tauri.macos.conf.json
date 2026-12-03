@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "targets": ["dmg"],
+    "macOS": {
+      "minimumSystemVersion": "14.5",
+      "signingIdentity": "-"
+    }
+  }
+}

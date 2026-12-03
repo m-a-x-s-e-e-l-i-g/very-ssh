@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-launcher"
+description = "Read aliases from the user's SSH config and open a configured alias."
+commands.allow = ["load_hosts", "connect_host"]

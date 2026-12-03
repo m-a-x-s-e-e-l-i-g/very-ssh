@@ -1,44 +1,97 @@
 name: Build and Release
 
 on:
+  pull_request:
+  workflow_dispatch:
   push:
     tags:
-      - 'v*'  # Trigger on version tags like v1.0.0
+      - 'v*'
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    runs-on: windows-latest
-
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            target: x86_64-pc-windows-msvc
+            test_target: x86_64-pc-windows-msvc
+            assets: |
+              src-tauri/target/x86_64-pc-windows-msvc/release/VerySSH.exe
+              src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+          - runner: macos-15
+            target: universal-apple-darwin
+            test_target: aarch64-apple-darwin
+            assets: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          - runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            test_target: x86_64-unknown-linux-gnu
+            assets: |
+              src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/deb/*.deb
+              src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/rpm/*.rpm
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
     steps:
-      # Checkout the repository
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      # Set up Python
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.x'
+          node-version: 24
+          cache: npm
 
-      # Install dependencies
-      - name: Install dependencies
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
         run: |
-          pip install -r requirements.txt
-          pip install pyinstaller
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev libdbus-1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils
 
-      # Build the executable
-      - name: Build executable
-        run: |
-          pyinstaller --onefile --noconsole launcher.py --name VerySSH --collect-submodules ssh_launcher --add-data "ssh_launcher/assets/icon.ico;ssh_launcher/assets" --icon "ssh_launcher/assets/icon.ico"
-        shell: cmd
+      - name: Set build version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npm version "$GITHUB_REF_NAME" --no-git-tag-version --allow-same-version
 
-      # Upload the executable as a release asset
-      - name: Create Release
-        uses: ncipollo/release-action@v1
+      - run: rustup toolchain install stable --profile minimal
+      - name: Install both macOS targets
+        if: runner.os == 'macOS'
+        run: rustup target add --toolchain stable aarch64-apple-darwin x86_64-apple-darwin
+
+      - run: npm ci
+      - name: Build native packages
+        env:
+          RUSTUP_TOOLCHAIN: stable
+          TARGET: ${{ matrix.target }}
+        run: npm run tauri build -- --target "$TARGET" -- --locked
+
+      - name: Run Rust tests
+        env:
+          TEST_TARGET: ${{ matrix.test_target }}
+        run: cargo +stable test --release --locked --features tauri/custom-protocol --manifest-path src-tauri/Cargo.toml --target "$TEST_TARGET"
+
+      - uses: actions/upload-artifact@v4
         with:
-          artifacts: dist/VerySSH.exe
-          token: ${{ secrets.TOKEN }}
-          tag: ${{ github.ref_name }}
-          name: Release ${{ github.ref_name }}
-          body: |
-            Automatic release for version ${{ github.ref_name }}.
+          name: veryssh-${{ matrix.target }}
+          path: ${{ matrix.assets }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: veryssh-*
+          path: release
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mapfile -d '' -t assets < <(find release -type f -print0)
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --notes-from-tag --title "VerySSH ${GITHUB_REF_NAME#v}"
