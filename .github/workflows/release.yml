@@ -84,6 +84,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           pattern: veryssh-*
@@ -94,4 +96,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mapfile -d '' -t assets < <(find release -type f -print0)
-          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --notes-from-tag --title "VerySSH ${GITHUB_REF_NAME#v}"
+          git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md" --title "VerySSH ${GITHUB_REF_NAME#v}"
